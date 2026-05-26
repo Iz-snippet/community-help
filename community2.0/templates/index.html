@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}UnityHelp - Connecting Communities, Donors & Volunteers{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-content">
+        <span class="badge-tag"><i class="fa-solid fa-sparkles"></i> Connected Social Service Platform</span>
+        <h1>Bridging the Gap Between <span class="text-gradient">Kindness</span> and <span class="text-gradient">Need</span></h1>
+        <p>A fully integrated, real-time donation ecosystem matching local donors with nearby NGOs and mobilizing active volunteers to deliver goods safely.</p>
+        <div class="hero-actions">
+            <a href="/login" class="btn btn-primary btn-lg"><i class="fa-solid fa-heart-pulse"></i> Donate Now</a>
+            <a href="/register?role=volunteer" class="btn btn-secondary btn-lg"><i class="fa-solid fa-hands-helping"></i> Join as Volunteer</a>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <div class="glass-card hero-card animate-pulse">
+            <div class="hero-card-header">
+                <i class="fa-solid fa-circle-check text-success"></i>
+                <div>
+                    <h4>Live Delivery Feed</h4>
+                    <p>Verified just now</p>
+                </div>
+            </div>
+            <div class="hero-card-body">
+                <p><strong>David V.</strong> delivered <strong>10 Winter Blankets</strong> to <strong>Save the Children</strong> NGO</p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="glass-card hero-card-2">
+            <i class="fa-solid fa-house-chimney-medical logo-icon text-accent"></i>
+            <h3>3 Ports. 1 Sync.</h3>
+            <p>Our centralized database synchronizes activities instantly across Donor, Volunteer, and NGO portals.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Emergency Donation Section -->
+{% if emergencies %}
+<section class="emergency-section container">
+    <div class="section-header">
+        <span class="emergency-badge"><i class="fa-solid fa-circle-exclamation"></i> Emergency Drives</span>
+        <h2>Urgent Relief Campaigns</h2>
+        <p>These campaigns need immediate response. Donate items directly, and our volunteers will expedite the delivery.</p>
+    </div>
+    <div class="emergency-grid">
+        {% for request in emergencies %}
+        <div class="glass-card emergency-card">
+            <div class="emergency-card-header">
+                <span class="category-badge {{ request.category.lower() }}">{{ request.category }}</span>
+                <span class="badge-urgent">URGENT</span>
+            </div>
+            <h3>{{ request.item_name }}</h3>
+            <p class="desc">{{ request.description }}</p>
+            <div class="request-details">
+                <p><i class="fa-solid fa-boxes-stacked"></i> <strong>Quantity:</strong> {{ request.quantity }}</p>
+                <p><i class="fa-solid fa-map-pin"></i> <strong>Pincode:</strong> {{ request.pincode }}</p>
+                <p><i class="fa-solid fa-user"></i> <strong>Donor:</strong> {{ request.donor_name }}</p>
+            </div>
+            <a href="/login" class="btn btn-accent btn-block"><i class="fa-solid fa-hand-holding-dollar"></i> Support Drive</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- How It Works Ecosystem -->
+<section class="how-it-works container">
+    <div class="section-header text-center">
+        <h2>The Donation Lifecycle</h2>
+        <p>Witness how your contribution flows seamlessly from your doorstep to those in need.</p>
+    </div>
+    <div class="workflow-steps">
+        <div class="glass-card step-card">
+            <div class="step-num">1</div>
+            <i class="fa-solid fa-cloud-arrow-up step-icon"></i>
+            <h3>Donor Uploads</h3>
+            <p>Donors post items, specifying the category, quantity, address, and upload a proof image.</p>
+        </div>
+        <div class="glass-card step-card">
+            <div class="step-num">2</div>
+            <i class="fa-solid fa-building-shield step-icon"></i>
+            <h3>NGO & Admin Verify</h3>
+            <p>Admin evaluates the listing, verifies details, approves, and automatically matches nearest NGO by pincode.</p>
+        </div>
+        <div class="glass-card step-card">
+            <div class="step-num">3</div>
+            <i class="fa-solid fa-truck-ramp-box step-icon"></i>
+            <h3>Volunteer Assigned</h3>
+            <p>Nearby available volunteers receive notifications, accept the task, and pick up the donation.</p>
+        </div>
+        <div class="glass-card step-card">
+            <div class="step-num">4</div>
+            <i class="fa-solid fa-qrcode step-icon"></i>
+            <h3>QR Delivery</h3>
+            <p>Volunteer scans the secure QR code at the NGO location, finalizing delivery and earning reward points.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Donation Categories -->
+<section class="categories-section container">
+    <div class="section-header text-center">
+        <h2>Accepted Categories</h2>
+        <p>Donate items in any of these major categories to support local communities.</p>
+    </div>
+    <div class="categories-grid">
+        <div class="glass-card cat-card">
+            <i class="fa-solid fa-apple-whole cat-icon text-success"></i>
+            <h3>Food</h3>
+            <p>Non-perishable food items, fresh produce, and meals.</p>
+        </div>
+        <div class="glass-card cat-card">
+            <i class="fa-solid fa-shirt cat-icon text-indigo"></i>
+            <h3>Clothes</h3>
+            <p>Winter wear, regular clothes, blankets, and footwear.</p>
+        </div>
+        <div class="glass-card cat-card">
+            <i class="fa-solid fa-book-open cat-icon text-pink"></i>
+            <h3>Books</h3>
+            <p>Educational books, school bags, and stationery.</p>
+        </div>
+        <div class="glass-card cat-card">
+            <i class="fa-solid fa-prescription-bottle-medical cat-icon text-danger"></i>
+            <h3>Medicine</h3>
+            <p>First aid, unused packed medicines, and health equipment.</p>
+        </div>
+        <div class="glass-card cat-card">
+            <i class="fa-solid fa-laptop cat-icon text-primary"></i>
+            <h3>Electronics</h3>
+            <p>Used working computers, mobile phones, and gadgets.</p>
+        </div>
+        <div class="glass-card cat-card">
+            <i class="fa-solid fa-chair cat-icon text-orange"></i>
+            <h3>Furniture</h3>
+            <p>Tables, chairs, cupboards, and home utilities.</p>
+        </div>
+    </div>
+</section>
+
+<!-- NGO Platform Statistics -->
+<section class="stats-section">
+    <div class="stats-bg-blur"></div>
+    <div class="container stats-container">
+        <div class="stat-item glass-card animate-hover">
+            <h2 class="counter" data-target="{{ stats.total_donations }}">{{ stats.total_donations }}</h2>
+            <p>Total Donations Raised</p>
+        </div>
+        <div class="stat-item glass-card animate-hover">
+            <h2 class="counter" data-target="{{ stats.completed_donations }}">{{ stats.completed_donations }}</h2>
+            <p>Completed Deliveries</p>
+        </div>
+        <div class="stat-item glass-card animate-hover">
+            <h2 class="counter" data-target="{{ stats.active_volunteers }}">{{ stats.active_volunteers }}</h2>
+            <p>Active Volunteers</p>
+        </div>
+        <div class="stat-item glass-card animate-hover">
+            <h2 class="counter" data-target="{{ stats.registered_ngos }}">{{ stats.registered_ngos }}</h2>
+            <p>Partnered NGOs</p>
+        </div>
+    </div>
+</section>
+
+<!-- Volunteer Recruitment Section -->
+<section class="volunteer-recruitment container">
+    <div class="glass-card recruit-cta-card">
+        <div class="recruit-text">
+            <h2>Make a Direct Local Impact</h2>
+            <p>Join our volunteer network to help transport donation items from donors to NGOs. Track your deliveries, get rating points, and redeem them for certificate levels and social recognition badges.</p>
+            <div class="points-badge">
+                <i class="fa-solid fa-coins text-accent"></i> Get 100 Reward Points per delivery!
+            </div>
+            <a href="/register?role=volunteer" class="btn btn-accent btn-lg"><i class="fa-solid fa-hands-holding"></i> Sign Up as a Volunteer</a>
+        </div>
+        <div class="recruit-graphics">
+            <div class="badge-icon-container">
+                <i class="fa-solid fa-truck-circle-check recruit-avatar-icon text-gradient"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials-section container">
+    <div class="section-header text-center">
+        <h2>What Our Community Says</h2>
+        <p>Real stories from real users who have experienced the change.</p>
+    </div>
+    <div class="testimonials-grid">
+        <div class="glass-card testimonial-card">
+            <div class="testimonial-rating">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p>"The recommendation system works perfectly! It matched my surplus clothing items to an NGO down the road in minutes, and a volunteer picked it up the very next day."</p>
+            <div class="user-profile">
+                <h4>Sarah Miller</h4>
+                <span>Donor</span>
+            </div>
+        </div>
+        <div class="glass-card testimonial-card">
+            <div class="testimonial-rating">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p>"I love the transparent tracking! Having the secure QR code system gives both the donor and volunteer instant confirmation when the goods are safely received."</p>
+            <div class="user-profile">
+                <h4>David Thompson</h4>
+                <span>Volunteer</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="contact-section container">
+    <div class="glass-card contact-container-card">
+        <div class="contact-info">
+            <h2>Have Questions?</h2>
+            <p>Our dedicated support and administrative team are here to help resolve any queries about donation guidelines or platform operation.</p>
+            <div class="contact-methods">
+                <div class="method"><i class="fa-solid fa-envelope"></i> helpdesk@unityhelp.org</div>
+                <div class="method"><i class="fa-solid fa-headset"></i> Toll-Free: +1-800-NGO-HELP</div>
+            </div>
+        </div>
+        <form class="contact-form" id="homeContactForm">
+            <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" class="form-control" required placeholder="Enter name">
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" class="form-control" required placeholder="Enter email">
+            </div>
+            <div class="form-group">
+                <label>Message</label>
+                <textarea class="form-control" rows="4" required placeholder="Your message here..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

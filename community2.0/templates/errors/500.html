@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}500 - Server Error | UnityHelp{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="glass-card auth-card text-center" style="max-width: 550px; padding: 40px 30px;">
+        <div class="auth-header">
+            <div class="error-badge-icon" style="font-size: 80px; margin-bottom: 20px; color: var(--danger-color); animation: pulse 2s infinite;">
+                <i class="fa-solid fa-server"></i>
+            </div>
+            <h1 class="text-gradient" style="font-size: 60px; font-weight: 700; margin: 0; background: linear-gradient(135deg, #ef4444, #f97316);">500</h1>
+            <h2 style="font-weight: 600; margin: 10px 0 15px 0;">Internal Server Error</h2>
+            <p style="color: rgba(255,255,255,0.7); line-height: 1.6; font-size: 16px;">
+                Oops! Something went wrong on our end. Our technical support team is working to resolve this issue as quickly as possible. Please try reloading the page later.
+            </p>
+        </div>
+        
+        <div style="margin-top: 30px;">
+            <a href="/" class="btn btn-primary btn-lg" style="padding: 12px 30px;">
+                <i class="fa-solid fa-house"></i> Back to Homepage
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

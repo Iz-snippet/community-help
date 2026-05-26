@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+
+{% block title %}Donor Dashboard - UnityHelp{% endblock %}
+
+{% block head %}
+<!-- Any donor-specific headers -->
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar glass-card">
+        <div class="sidebar-user">
+            <div class="avatar-circle">
+                <i class="fa-solid fa-user-heart"></i>
+            </div>
+            <h4 id="userName">Donor</h4>
+            <span class="user-role-badge">Verified Donor</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="active" data-tab="overview">
+                <a href="#overview"><i class="fa-solid fa-chart-pie"></i> Overview</a>
+            </li>
+            <li data-tab="new-donation">
+                <a href="#new-donation"><i class="fa-solid fa-circle-plus"></i> New Donation</a>
+            </li>
+            <li data-tab="history">
+                <a href="#history"><i class="fa-solid fa-clock-rotate-left"></i> History & Tracker</a>
+            </li>
+            <li data-tab="badges">
+                <a href="#badges"><i class="fa-solid fa-medal"></i> Achievements</a>
+            </li>
+            <li data-tab="notifications">
+                <a href="#notifications"><i class="fa-solid fa-bell"></i> Notifications <span class="badge-count d-none" id="noteBadge">0</span></a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <section class="dashboard-main">
+        
+        <!-- Tab: Overview -->
+        <div class="dashboard-tab-content active" id="tab-overview">
+            <div class="dashboard-header-title">
+                <h2>Donor Dashboard</h2>
+                <p>Welcome back! Here is a summary of your charitable contributions.</p>
+            </div>
+            
+            <!-- Statistics Counters -->
+            <div class="stats-grid">
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-indigo"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statTotal">0</h3>
+                        <p>Total Donations</p>
+                    </div>
+                </div>
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-warning"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statPending">0</h3>
+                        <p>Pending Review</p>
+                    </div>
+                </div>
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-primary"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statAccepted">0</h3>
+                        <p>In Progress</p>
+                    </div>
+                </div>
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-success"><i class="fa-solid fa-truck-flatbed"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statCompleted">0</h3>
+                        <p>Delivered</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Timeline Tracker -->
+            <div class="glass-card m-t-30" id="liveTrackerContainer">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-route"></i> Live Delivery Status Tracker</h3>
+                    <p>Select a donation in History to view live tracking.</p>
+                </div>
+                <div class="card-body">
+                    <div class="active-tracker-details d-none" id="trackerDetails">
+                        <h4 id="trackerItemName">Item: Loading...</h4>
+                        <div class="tracker-meta m-b-20">
+                            <span class="meta-label">Category: <strong id="trackerCategory">...</strong></span>
+                            <span class="meta-label">Quantity: <strong id="trackerQty">...</strong></span>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="progress-bar-container m-t-20">
+                            <div class="progress-bar progress-bar-animated" id="trackerProgress" style="width: 20%;"></div>
+                        </div>
+
+                        <!-- Status Timeline -->
+                        <div class="status-timeline m-t-30">
+                            <div class="timeline-step" id="step-pending">
+                                <div class="step-dot"><i class="fa-solid fa-clock"></i></div>
+                                <h5>Pending Review</h5>
+                                <p>Submitted and awaiting verification by admin.</p>
+                            </div>
+                            <div class="timeline-step" id="step-accepted">
+                                <div class="step-dot"><i class="fa-solid fa-clipboard-check"></i></div>
+                                <h5>Accepted</h5>
+                                <p>NGO matches. Ready for volunteer pick up.</p>
+                            </div>
+                            <div class="timeline-step" id="step-assigned">
+                                <div class="step-dot"><i class="fa-solid fa-motorcycle"></i></div>
+                                <h5>Volunteer Assigned</h5>
+                                <p id="trackerVolInfo">Delivery rider assigned to task.</p>
+                            </div>
+                            <div class="timeline-step" id="step-pickedup">
+                                <div class="step-dot"><i class="fa-solid fa-boxes-packing"></i></div>
+                                <h5>Picked Up</h5>
+                                <p>Volunteer has collected the item.</p>
+                            </div>
+                            <div class="timeline-step" id="step-delivered">
+                                <div class="step-dot"><i class="fa-solid fa-house-chimney-user"></i></div>
+                                <h5>Delivered</h5>
+                                <p>Delivered to NGO. Verified via QR.</p>
+                            </div>
+                        </div>
+
+                        <!-- Assigned Details & QR download -->
+                        <div class="driver-qr-info border-top-glass m-t-20 d-none" id="trackerDeliveryActions">
+                            <div class="driver-card">
+                                <div class="driver-icon"><i class="fa-solid fa-user-ninja"></i></div>
+                                <div>
+                                    <h5>Assigned Driver</h5>
+                                    <p id="trackerVolName">David Volunteer</p>
+                                </div>
+                            </div>
+                            <div class="qr-download-area">
+                                <h5>Delivery QR Code</h5>
+                                <p class="small text-muted">Volunteer will scan this code to confirm delivery.</p>
+                                <img src="" id="trackerQrImg" class="qr-thumbnail" alt="Donation QR Code">
+                                <a href="" id="trackerQrDownload" class="btn btn-secondary btn-sm" download><i class="fa-solid fa-download"></i> Save QR Code</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="noTrackerMsg" class="text-center p-30">
+                        <i class="fa-solid fa-map-location-dot f-s-40 text-muted m-b-10"></i>
+                        <p>No donation selected. Head to <strong>History & Tracker</strong> below or click on a list item to track details.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity list -->
+            <div class="glass-card m-t-30">
+                <div class="card-header">
+                    <h3>Recent Contributions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                border: none;
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                    <th>Created At</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentDonationsTable">
+                                <tr>
+                                    <td colspan="6" class="text-center">Loading donations...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: New Donation -->
+        <div class="dashboard-tab-content" id="tab-new-donation">
+            <div class="dashboard-header-title">
+                <h2>Create Donation Request</h2>
+                <p>Upload details of the items you wish to donate. Our matching system recommendation helps link you to nearest NGOs.</p>
+            </div>
+
+            <div class="donation-form-grid">
+                <div class="glass-card">
+                    <form id="donationForm" enctype="multipart/form-data">
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="itemName"><i class="fa-solid fa-heading"></i> Item Name</label>
+                                <input type="text" id="itemName" name="item_name" class="form-control" placeholder="e.g. Rice bags, Winter coats" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="category"><i class="fa-solid fa-tags"></i> Category</label>
+                                <select id="category" name="category" class="form-control" required>
+                                    <option value="" disabled selected>Select category</option>
+                                    <option value="Food">Food</option>
+                                    <option value="Clothes">Clothes</option>
+                                    <option value="Books">Books</option>
+                                    <option value="Medicine">Medicine</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Furniture">Furniture</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="quantity"><i class="fa-solid fa-cubes-stacked"></i> Quantity / Weight</label>
+                                <input type="text" id="quantity" name="quantity" class="form-control" placeholder="e.g. 5 boxes, 10 kg" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="pincode"><i class="fa-solid fa-map-pin"></i> Pickup Pincode</label>
+                                <input type="text" id="pincode" name="pincode" class="form-control" placeholder="e.g. 110001" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address"><i class="fa-solid fa-house"></i> Full Pickup Address</label>
+                            <input type="text" id="address" name="address" class="form-control" placeholder="House number, Street, City" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description"><i class="fa-solid fa-message"></i> Description / Specifications</label>
+                            <textarea id="description" name="description" class="form-control" rows="3" placeholder="Condition, expiry date if medicine, packaging instructions..."></textarea>
+                        </div>
+
+                        <!-- Image upload with preview -->
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-image"></i> Upload Item Image</label>
+                            <div class="image-upload-wrapper">
+                                <input type="file" id="itemImage" name="image" accept="image/*" class="d-none">
+                                <div class="upload-area" id="uploadArea">
+                                    <i class="fa-solid fa-cloud-arrow-up text-accent"></i>
+                                    <p>Drag & drop or Click to upload photo</p>
+                                    <span class="small text-muted">Supports JPG, PNG, GIF up to 5MB</span>
+                                </div>
+                                <div class="image-preview-container d-none" id="previewContainer">
+                                    <img src="" id="imagePreview" alt="Upload Preview">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="btnRemoveImage"><i class="fa-solid fa-trash"></i> Remove</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Emergency Flag -->
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="emergencyFlag" name="emergency_flag" value="1">
+                                <span class="checkmark"></span>
+                                <span class="checkbox-label"><i class="fa-solid fa-circle-exclamation text-danger"></i> Mark as Emergency Donation (Disaster relief / Urgent need)</span>
+                            </label>
+                        </div>
+
+                        <input type="hidden" name="ngo_id" id="selectedNgoId" value="">
+
+                        <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-paper-plane"></i> Submit Donation Request</button>
+                    </form>
+                </div>
+
+                <!-- NGO Recommendation Panel -->
+                <div class="glass-card ngo-recommendation-panel">
+                    <div class="panel-header border-bottom-glass">
+                        <h4><i class="fa-solid fa-wand-magic-sparkles"></i> NGO Recommendations</h4>
+                        <p class="small text-muted">Matches NGOs dynamically based on Category & Pincode.</p>
+                    </div>
+                    <div id="ngoRecommendationList" class="ngo-rec-list m-t-15">
+                        <div class="text-center p-20 text-muted">
+                            <i class="fa-solid fa-handshake-angle f-s-30 m-b-10"></i>
+                            <p>Fill in Pincode and Category to view recommended NGOs.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: History -->
+        <div class="dashboard-tab-content" id="tab-history">
+            <div class="dashboard-header-title">
+                <h2>Donation History & Tracking</h2>
+                <p>View all your past submissions, track current deliveries, or quickly repost items.</p>
+            </div>
+            
+            <div class="glass-card">
+                <div class="history-filters border-bottom-glass p-b-15 m-b-15">
+                    <div class="filter-group">
+                        <label>Filter Status</label>
+                        <select id="filterStatus" class="form-control">
+                            <option value="All">All Statuses</option>
+                            <option value="Pending Review">Pending Review</option>
+                            <option value="Accepted">Accepted / Matched</option>
+                            <option value="Volunteer Assigned">Volunteer Assigned</option>
+                            <option value="Picked Up">Picked Up</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Search Item</label>
+                        <input type="text" id="searchItem" class="form-control" placeholder="Search by name...">
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>NGO Assigned</th>
+                                <th>Volunteer</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyDonationsTable">
+                            <tr>
+                                <td colspan="7" class="text-center">Loading history...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Badges -->
+        <div class="dashboard-tab-content" id="tab-badges">
+            <div class="dashboard-header-title">
+                <h2>Your Achievements</h2>
+                <p>Earn recognition badges as you complete donations and make a social impact.</p>
+            </div>
+            
+            <div class="badges-grid" id="badgesContainer">
+                <!-- Badges dynamically rendered here -->
+            </div>
+        </div>
+
+        <!-- Tab: Notifications -->
+        <div class="dashboard-tab-content" id="tab-notifications">
+            <div class="dashboard-header-title">
+                <h2>Alerts & Announcements</h2>
+                <p>Keep track of status updates and NGO communications in real-time.</p>
+            </div>
+            
+            <div class="glass-card">
+                <div class="card-header border-bottom-glass justify-space-between">
+                    <h3>Notification Center</h3>
+                    <button class="btn btn-secondary btn-sm" id="btnMarkAllRead"><i class="fa-solid fa-envelope-open"></i> Mark all as read</button>
+                </div>
+                <div class="card-body">
+                    <ul class="notification-list" id="notificationList">
+                        <li class="text-center p-20 text-muted">No notifications.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/donor.js') }}"></script>
+{% endblock %}

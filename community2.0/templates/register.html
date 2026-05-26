@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Register - UnityHelp Platform{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="glass-card auth-card">
+        <div class="auth-header">
+            <i class="fa-solid fa-user-plus auth-icon"></i>
+            <h2>Join Our Platform</h2>
+            <p>Create an account to begin donating items or helping as a volunteer.</p>
+        </div>
+        
+        <form id="registerForm" class="auth-form">
+            <div id="regError" class="alert alert-danger d-none"></div>
+            
+            <div class="form-group">
+                <label for="name"><i class="fa-solid fa-user"></i> Full Name</label>
+                <input type="text" id="name" name="name" class="form-control" placeholder="Jane Doe" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="name@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="role"><i class="fa-solid fa-id-card"></i> Select Your Role</label>
+                <select id="role" name="role" class="form-control" required>
+                    <option value="donor">Donor (I want to donate items)</option>
+                    <option value="volunteer">Volunteer (I want to deliver items)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Min 6 characters" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword"><i class="fa-solid fa-lock-open"></i> Confirm Password</label>
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Repeat password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block btn-lg m-t-20">
+                <i class="fa-solid fa-address-card"></i> Register
+            </button>
+        </form>
+        
+        <div class="auth-footer text-center">
+            <p>Already have an account? <a href="/login">Sign In Instead</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const registerForm = document.getElementById('registerForm');
+        const regError = document.getElementById('regError');
+        const roleSelect = document.getElementById('role');
+
+        // Pre-select role if specified in URL query
+        const urlParams = new URLSearchParams(window.location.search);
+        const roleParam = urlParams.get('role');
+        if (roleParam && (roleParam === 'donor' || roleParam === 'volunteer')) {
+            roleSelect.value = roleParam;
+        }
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            regError.classList.add('d-none');
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const role = roleSelect.value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password.length < 6) {
+                regError.textContent = 'Password must be at least 6 characters long.';
+                regError.classList.remove('d-none');
+                showToast('Short password', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                regError.textContent = 'Passwords do not match.';
+                regError.classList.remove('d-none');
+                showToast('Password mismatch', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email, role, password })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    showToast('Registration successful! Redirecting to login...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1500);
+                } else {
+                    regError.textContent = result.error || 'Registration failed. Try again.';
+                    regError.classList.remove('d-none');
+                    showToast(result.error || 'Registration error', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                regError.textContent = 'Connection error. Please try again.';
+                regError.classList.remove('d-none');
+                showToast('Server error during registration', 'error');
+            }
+        });
+    });
+</script>
+{% endblock %}

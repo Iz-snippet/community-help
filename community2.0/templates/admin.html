@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block title %}NGO Admin Console - UnityHelp{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar glass-card">
+        <div class="sidebar-user">
+            <div class="avatar-circle">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h4>Console Admin</h4>
+            <span class="user-role-badge bg-danger">Super Administrator</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="active" data-tab="overview">
+                <a href="#overview"><i class="fa-solid fa-chart-pie"></i> Overview</a>
+            </li>
+            <li data-tab="donations">
+                <a href="#donations"><i class="fa-solid fa-hand-holding-heart"></i> Manage Donations <span class="badge-count d-none" id="donationReviewBadge">0</span></a>
+            </li>
+            <li data-tab="volunteers">
+                <a href="#volunteers"><i class="fa-solid fa-users-gear"></i> Manage Volunteers</a>
+            </li>
+            <li data-tab="ngos">
+                <a href="#ngos"><i class="fa-solid fa-building-ngo"></i> Manage NGOs</a>
+            </li>
+            <li data-tab="events">
+                <a href="#events"><i class="fa-solid fa-calendar-plus"></i> Events & Drives</a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <section class="dashboard-main">
+        
+        <!-- Tab: Overview -->
+        <div class="dashboard-tab-content active" id="tab-overview">
+            <div class="dashboard-header-title">
+                <h2>NGO Administrative Console</h2>
+                <p>Monitor platform statistics, track delivery lifecycles, and coordinate emergency responses.</p>
+            </div>
+            
+            <!-- Statistics Widget Counters -->
+            <div class="stats-grid">
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-indigo"><i class="fa-solid fa-boxes-packing"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statTotalDonations">0</h3>
+                        <p>Total Submissions</p>
+                    </div>
+                </div>
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-warning"><i class="fa-solid fa-spinner"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statPendingApproval">0</h3>
+                        <p>Awaiting Review</p>
+                    </div>
+                </div>
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-primary"><i class="fa-solid fa-motorcycle"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statActiveDeliveries">0</h3>
+                        <p>Active Shipments</p>
+                    </div>
+                </div>
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-success"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statCompletedDeliveries">0</h3>
+                        <p>Completed Runs</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lifecycle Tracker Monitoring -->
+            <div class="glass-card m-t-30">
+                <div class="card-header">
+                    <h3>Donation Lifecycle Progress Monitor</h3>
+                    <p>Real-time lifecycle monitoring of all registered item flows.</p>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Donor</th>
+                                    <th>NGO</th>
+                                    <th>Volunteer</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lifecycleTable">
+                                <tr>
+                                    <td colspan="6" class="text-center">Loading lifecycle monitor...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Manage Donations -->
+        <div class="dashboard-tab-content" id="tab-donations">
+            <div class="dashboard-header-title">
+                <h2>Manage Donation Requests</h2>
+                <p>Verify uploaded pictures of items, approve or reject submissions, and assign appropriate NGOs and volunteer riders.</p>
+            </div>
+            
+            <div class="glass-card">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Donor Details</th>
+                                <th>Pincode</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminDonationsTable">
+                            <tr>
+                                <td colspan="7" class="text-center">Loading donations list...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Manage Volunteers -->
+        <div class="dashboard-tab-content" id="tab-volunteers">
+            <div class="dashboard-header-title">
+                <h2>Volunteer Network Registry</h2>
+                <p>Monitor courier availability, inspect ratings, check points, and analyze driver delivery performance.</p>
+            </div>
+            
+            <div class="glass-card">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Volunteer Name</th>
+                                <th>Email</th>
+                                <th>Availability</th>
+                                <th>Reward Points</th>
+                                <th>Deliveries Completed</th>
+                                <th>Active Tasks Load</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminVolunteersTable">
+                            <tr>
+                                <td colspan="6" class="text-center">Loading volunteers...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Manage NGOs -->
+        <div class="dashboard-tab-content" id="tab-ngos">
+            <div class="dashboard-header-title justify-space-between">
+                <div>
+                    <h2>NGO Registry Management</h2>
+                    <p>Register new partner agencies, configure category filters, and map delivery zip codes.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openNgoModal()"><i class="fa-solid fa-plus"></i> Register NGO</button>
+            </div>
+            
+            <div class="glass-card">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>NGO Name</th>
+                                <th>Supported Categories</th>
+                                <th>Contact</th>
+                                <th>Coverage Pincode</th>
+                                <th>Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminNgosTable">
+                            <tr>
+                                <td colspan="6" class="text-center">Loading NGOs list...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Events -->
+        <div class="dashboard-tab-content" id="tab-events">
+            <div class="dashboard-header-title justify-space-between">
+                <div>
+                    <h2>NGO Events & Campaigns</h2>
+                    <p>Post and manage community drives and volunteer opportunities.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openEventModal()"><i class="fa-solid fa-plus"></i> Create Event Drive</button>
+            </div>
+            
+            <div class="glass-card">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Campaign Title</th>
+                                <th>Date Scheduled</th>
+                                <th>Location</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminEventsTable">
+                            <tr>
+                                <td colspan="5" class="text-center">Loading campaigns...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </section>
+</div>
+
+<!-- Modal: Donation Verification & Matching -->
+<div class="modal d-none" id="reviewModal">
+    <div class="modal-content glass-card modal-lg">
+        <div class="modal-header">
+            <h3>Donation Audit & NGO Linkage</h3>
+            <button class="btn-close" onclick="closeReviewModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="review-grid">
+                <!-- Donation Info & Image Verification -->
+                <div class="review-details">
+                    <div class="review-image-frame m-b-15">
+                        <img src="" id="reviewImg" alt="Item Image" class="review-img-fallback">
+                    </div>
+                    <h3 id="reviewItemName">Loading Item...</h3>
+                    <p id="reviewDesc" class="text-muted m-b-15">Description...</p>
+                    
+                    <div class="info-list">
+                        <div class="info-item"><span>Donor:</span> <strong id="reviewDonorName">...</strong></div>
+                        <div class="info-item"><span>Email:</span> <strong id="reviewDonorEmail">...</strong></div>
+                        <div class="info-item"><span>Quantity:</span> <strong id="reviewQty">...</strong></div>
+                        <div class="info-item"><span>Pickup Zip:</span> <strong id="reviewPincode">...</strong></div>
+                        <div class="info-item"><span>Pickup Address:</span> <strong id="reviewAddress">...</strong></div>
+                    </div>
+                </div>
+
+                <!-- Recommendation & Matching Form -->
+                <div class="review-matching border-left-glass p-l-20">
+                    <h4><i class="fa-solid fa-magnifying-glass-location text-accent"></i> Match Recipient NGO</h4>
+                    <p class="small text-muted">Below are NGOs matched by pincode and categories. Click one to assign.</p>
+                    
+                    <div class="ngo-rec-list m-t-15" id="reviewNgoRecList">
+                        <!-- NGO matches loaded via API -->
+                    </div>
+                    
+                    <!-- Action Form -->
+                    <form id="approvalForm" class="m-t-20">
+                        <input type="hidden" id="reviewDonationId">
+                        <input type="hidden" id="matchNgoId">
+                        
+                        <div class="selected-ngo-badge d-none" id="selectedNgoBadge">
+                            <span>Selected NGO:</span> <strong id="selectedNgoText">None</strong>
+                            <button type="button" class="btn-clear-selection" onclick="clearSelectedNgo()">&times;</button>
+                        </div>
+                        
+                        <div class="action-buttons m-t-20">
+                            <button type="button" class="btn btn-primary" id="btnApproveDonation"><i class="fa-solid fa-circle-check"></i> Approve & Link NGO</button>
+                            <button type="button" class="btn btn-danger" onclick="openRejectionPanel()"><i class="fa-solid fa-circle-xmark"></i> Reject Item</button>
+                        </div>
+                    </form>
+
+                    <!-- Rejection Panel -->
+                    <div class="rejection-reason-panel d-none m-t-15" id="rejectionPanel">
+                        <label for="rejectionReason">Reason for Rejection</label>
+                        <textarea id="rejectionReason" class="form-control" rows="2" placeholder="e.g. Expiry date too close, Item heavily damaged..."></textarea>
+                        <button type="button" class="btn btn-danger btn-sm m-t-10" id="btnConfirmReject">Confirm Rejection</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Assign Volunteer Rider -->
+<div class="modal d-none" id="volunteerModal">
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h3>Assign Volunteer Rider</h3>
+            <button class="btn-close" onclick="closeVolunteerModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="assignDonationId">
+            <p>Select a verified available volunteer rider to assign to this pickup task.</p>
+            
+            <div class="vol-list-scroller m-t-15" id="assignVolList">
+                <!-- Volunteers loaded via API -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Create/Edit NGO -->
+<div class="modal d-none" id="ngoModal">
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h3 id="ngoModalTitle">Register Partner NGO</h3>
+            <button class="btn-close" onclick="closeNgoModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="ngoForm">
+                <input type="hidden" id="ngoFormId">
+                <div class="form-group">
+                    <label for="ngoName">NGO Agency Name</label>
+                    <input type="text" id="ngoName" class="form-control" placeholder="e.g. Hope Alliance" required>
+                </div>
+                <div class="form-group">
+                    <label for="ngoCategory">Supported Categories (Comma-separated)</label>
+                    <input type="text" id="ngoCategory" class="form-control" placeholder="Food, Clothes, Books, Medicine" required>
+                </div>
+                <div class="form-group">
+                    <label for="ngoContact">Contact Number</label>
+                    <input type="text" id="ngoContact" class="form-control" placeholder="+1-555-0100" required>
+                </div>
+                <div class="form-group">
+                    <label for="ngoPincode">Coverage Pincode</label>
+                    <input type="text" id="ngoPincode" class="form-control" placeholder="110001" required>
+                </div>
+                <div class="form-group">
+                    <label for="ngoAddress">Agency Office Address</label>
+                    <input type="text" id="ngoAddress" class="form-control" placeholder="Office location" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block m-t-15">Save Agency Details</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Create/Edit Event -->
+<div class="modal d-none" id="eventModal">
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h3 id="eventModalTitle">Create Campaign Drive</h3>
+            <button class="btn-close" onclick="closeEventModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="eventForm">
+                <input type="hidden" id="eventFormId">
+                <div class="form-group">
+                    <label for="eventTitle">Campaign Title</label>
+                    <input type="text" id="eventTitle" class="form-control" placeholder="e.g. Blood Donation Drive" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventDate">Date Scheduled</label>
+                    <input type="date" id="eventDate" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventLocation">Location</label>
+                    <input type="text" id="eventLocation" class="form-control" placeholder="e.g. Central Park Ground" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventDescription">Campaign Description</label>
+                    <textarea id="eventDescription" class="form-control" rows="3" placeholder="Drive objectives and guidelines for volunteers..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block m-t-15">Post Campaign Drive</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

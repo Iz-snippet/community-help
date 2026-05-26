@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Login - UnityHelp Platform{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="glass-card auth-card">
+        <div class="auth-header">
+            <i class="fa-solid fa-right-to-bracket auth-icon"></i>
+            <h2>Welcome Back</h2>
+            <p>Access your UnityHelp portal to manage donations and tasks.</p>
+        </div>
+        
+        <form id="loginForm" class="auth-form">
+            <div id="loginError" class="alert alert-danger d-none"></div>
+            
+            <div class="form-group">
+                <label for="email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="name@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                <div class="password-input-wrapper">
+                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+                    <button type="button" class="password-toggle" id="passwordToggleBtn">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block btn-lg m-t-20">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+            </button>
+        </form>
+        
+        <div class="auth-footer text-center">
+            <p>New to UnityHelp? <a href="/register">Create an Account</a></p>
+            <div class="demo-logins border-top-glass">
+                <h5>Demo Credentials</h5>
+                <div class="demo-btn-group">
+                    <button class="btn btn-secondary btn-sm" onclick="fillDemo('donor@test.com', 'password123')">Donor</button>
+                    <button class="btn btn-secondary btn-sm" onclick="fillDemo('volunteer@test.com', 'password123')">Volunteer</button>
+                    <button class="btn btn-secondary btn-sm" onclick="fillDemo('admin@ngo.org', 'admin123')">NGO Admin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function fillDemo(email, pass) {
+        document.getElementById('email').value = email;
+        document.getElementById('password').value = pass;
+        showToast('Filled credentials for demo!', 'info');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const passInput = document.getElementById('password');
+        const passToggle = document.getElementById('passwordToggleBtn');
+
+        // Toggle Password visibility
+        passToggle.addEventListener('click', () => {
+            const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passInput.setAttribute('type', type);
+            passToggle.querySelector('i').classList.toggle('fa-eye');
+            passToggle.querySelector('i').classList.toggle('fa-eye-slash');
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginError.classList.add('d-none');
+            
+            const formData = new FormData(loginForm);
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    showToast(`Welcome back, ${result.name}! Redirecting...`, 'success');
+                    setTimeout(() => {
+                        window.location.href = result.redirect;
+                    }, 1200);
+                } else {
+                    loginError.textContent = result.error || 'Invalid credentials. Please try again.';
+                    loginError.classList.remove('d-none');
+                    showToast(result.error || 'Login failed', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                loginError.textContent = 'Server error. Please try again later.';
+                loginError.classList.remove('d-none');
+                showToast('Server connection error', 'error');
+            }
+        });
+    });
+</script>
+{% endblock %}

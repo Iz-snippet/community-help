@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Community Help & Donation Platform{% endblock %}</title>
+    <!-- Outfit Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- Background Gradients -->
+    <div class="bg-gradient-circle bg-circle-1"></div>
+    <div class="bg-gradient-circle bg-circle-2"></div>
+    <div class="bg-gradient-circle bg-circle-3"></div>
+
+    <!-- Header Navbar -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <i class="fa-solid fa-hand-holding-heart logo-icon"></i>
+                <span class="logo-text">Unity<span class="logo-accent">Help</span></span>
+            </a>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="/" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+                {% if session.get('user_id') %}
+                    {% if session.get('role') == 'donor' %}
+                        <a href="/donor/dashboard" class="nav-link"><i class="fa-solid fa-circle-user"></i> Donor Portal</a>
+                    {% elif session.get('role') == 'volunteer' %}
+                        <a href="/volunteer/dashboard" class="nav-link"><i class="fa-solid fa-circle-user"></i> Volunteer Portal</a>
+                    {% elif session.get('role') == 'admin' %}
+                        <a href="/admin/dashboard" class="nav-link"><i class="fa-solid fa-circle-user"></i> Admin Portal</a>
+                    {% endif %}
+                    <span class="nav-user-greeting">Hi, {{ session.get('name') }}!</span>
+                    <a href="/logout" class="btn btn-secondary btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                {% else %}
+                    <a href="/login" class="nav-link"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+                    <a href="/register" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-plus"></i> Join Us</a>
+                {% endif %}
+            </div>
+            
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content-area">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Notification Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="/" class="nav-logo">
+                    <i class="fa-solid fa-hand-holding-heart logo-icon"></i>
+                    <span class="logo-text">Unity<span class="logo-accent">Help</span></span>
+                </a>
+                <p class="footer-tagline">Building a trusted, real-world NGO donation ecosystem connecting donors, volunteers, and social agencies.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Portals</h4>
+                <a href="/login">Donor Portal</a>
+                <a href="/login">Volunteer Portal</a>
+                <a href="/login">NGO Admin Portal</a>
+            </div>
+            <div class="footer-contact">
+                <h4>Contact Support</h4>
+                <p><i class="fa-solid fa-envelope"></i> contact@unityhelp.org</p>
+                <p><i class="fa-solid fa-phone"></i> +1-555-0100</p>
+                <p><i class="fa-solid fa-location-dot"></i> 100 Charity Way, New York</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 UnityHelp Platform. Connecting for a better tomorrow.</p>
+        </div>
+    </footer>
+
+    <!-- JS Files -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

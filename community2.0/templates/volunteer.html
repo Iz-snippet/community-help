@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Volunteer Dashboard - UnityHelp{% endblock %}
+
+{% block head %}
+<!-- Include jsQR for decoding QR codes from uploaded files in browser -->
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar glass-card">
+        <div class="sidebar-user">
+            <div class="avatar-circle">
+                <i class="fa-solid fa-person-running"></i>
+            </div>
+            <h4 id="userName">Volunteer</h4>
+            <span class="user-role-badge">Rescue Agent</span>
+            
+            <!-- Availability Toggle Widget -->
+            <div class="availability-widget m-t-15">
+                <span class="small">Status: <strong id="availText">Active</strong></span>
+                <label class="switch">
+                    <input type="checkbox" id="availToggle" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="active" data-tab="overview">
+                <a href="#overview"><i class="fa-solid fa-chart-pie"></i> Overview</a>
+            </li>
+            <li data-tab="active-tasks">
+                <a href="#active-tasks"><i class="fa-solid fa-truck-ramp-box"></i> Active Tasks <span class="badge-count d-none" id="taskBadge">0</span></a>
+            </li>
+            <li data-tab="task-pool">
+                <a href="#task-pool"><i class="fa-solid fa-boxes-stacked"></i> Job Pool</a>
+            </li>
+            <li data-tab="events">
+                <a href="#events"><i class="fa-solid fa-calendar-days"></i> NGO Drives</a>
+            </li>
+            <li data-tab="notifications">
+                <a href="#notifications"><i class="fa-solid fa-bell"></i> Notifications <span class="badge-count d-none" id="noteBadge">0</span></a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <section class="dashboard-main">
+        
+        <!-- Tab: Overview -->
+        <div class="dashboard-tab-content active" id="tab-overview">
+            <div class="dashboard-header-title">
+                <h2>Volunteer Center</h2>
+                <p>Welcome back! You are making a huge difference in delivery operations.</p>
+            </div>
+            
+            <!-- Statistics Widget Counters -->
+            <div class="stats-grid">
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-indigo"><i class="fa-solid fa-route"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statActiveDeliveries">0</h3>
+                        <p>Active Tasks</p>
+                    </div>
+                </div>
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-success"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statCompletedDeliveries">0</h3>
+                        <p>Deliveries Done</p>
+                    </div>
+                </div>
+                <div class="glass-card stat-widget">
+                    <div class="widget-icon bg-primary"><i class="fa-solid fa-calendar-check"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statEventsJoined">0</h3>
+                        <p>Joined Drives</p>
+                    </div>
+                </div>
+                <div class="glass-card stat-widget reward-points-card border-glow">
+                    <div class="widget-icon bg-gold animate-bounce"><i class="fa-solid fa-coins"></i></div>
+                    <div class="widget-info">
+                        <h3 id="statPoints" class="text-gold">0</h3>
+                        <p>Reward Points</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Task Quick Summary -->
+            <div class="glass-card m-t-30">
+                <div class="card-header justify-space-between">
+                    <h3>Current Assigned Delivery Run</h3>
+                    <a href="#active-tasks" class="btn btn-secondary btn-sm" onclick="switchTab('active-tasks')">View Details</a>
+                </div>
+                <div class="card-body" id="quickTaskSummary">
+                    <p class="text-center text-muted p-20">Loading active tasks...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Active Tasks -->
+        <div class="dashboard-tab-content" id="tab-active-tasks">
+            <div class="dashboard-header-title">
+                <h2>Your Delivery Schedules</h2>
+                <p>Pick up items from the donor address and deliver them to the designated NGO. Complete QR validation to confirm delivery.</p>
+            </div>
+            
+            <div id="activeTasksList" class="tasks-container-grid">
+                <!-- Loaded Dynamically -->
+                <p class="text-muted text-center p-20">No active tasks assigned.</p>
+            </div>
+        </div>
+
+        <!-- Tab: Job Pool -->
+        <div class="dashboard-tab-content" id="tab-task-pool">
+            <div class="dashboard-header-title">
+                <h2>Available Job Pool</h2>
+                <p>Accept new delivery runs from donors in your area. These donations have been approved by the Admin and are ready for pickup.</p>
+            </div>
+            
+            <div id="taskPoolList" class="tasks-container-grid">
+                <!-- Loaded Dynamically -->
+                <p class="text-muted text-center p-20">No pending jobs available in the pool right now.</p>
+            </div>
+        </div>
+
+        <!-- Tab: Events -->
+        <div class="dashboard-tab-content" id="tab-events">
+            <div class="dashboard-header-title">
+                <h2>Volunteer Drives & NGO Campaigns</h2>
+                <p>Register for active drives to support larger operations. Earn 50 points per registration.</p>
+            </div>
+            
+            <div class="events-grid" id="eventsContainer">
+                <!-- Events loaded dynamically -->
+                <p class="text-muted text-center p-20">No events found.</p>
+            </div>
+        </div>
+
+        <!-- Tab: Notifications -->
+        <div class="dashboard-tab-content" id="tab-notifications">
+            <div class="dashboard-header-title">
+                <h2>Volunteer Notifications</h2>
+                <p>Read task updates and announcements.</p>
+            </div>
+            
+            <div class="glass-card">
+                <div class="card-header border-bottom-glass justify-space-between">
+                    <h3>Alert Center</h3>
+                    <button class="btn btn-secondary btn-sm" id="btnMarkAllRead"><i class="fa-solid fa-envelope-open"></i> Mark all read</button>
+                </div>
+                <div class="card-body">
+                    <ul class="notification-list" id="notificationList">
+                        <li class="text-center p-20 text-muted">No notifications.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </section>
+</div>
+
+<!-- Pickup Proof Image Upload Modal -->
+<div class="modal d-none" id="pickupModal">
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h3>Confirm Pickup</h3>
+            <button class="btn-close" onclick="closePickupModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="pickupForm" enctype="multipart/form-data">
+                <input type="hidden" id="pickupDonationId" name="donation_id">
+                <p>You are marking the donation as <strong>Picked Up</strong>. Please upload a photo of the item at pickup as proof.</p>
+                <div class="form-group m-t-15">
+                    <label>Pickup Proof Image</label>
+                    <div class="image-upload-wrapper">
+                        <input type="file" id="proofImage" name="proof_image" accept="image/*" class="d-none" required>
+                        <div class="upload-area" id="proofUploadArea">
+                            <i class="fa-solid fa-camera text-accent"></i>
+                            <p>Click to capture or upload pickup photo</p>
+                        </div>
+                        <div class="image-preview-container d-none" id="proofPreviewContainer">
+                            <img src="" id="proofImagePreview" alt="Proof Preview">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btnRemoveProof"><i class="fa-solid fa-trash"></i> Remove</button>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block m-t-20"><i class="fa-solid fa-truck-pickup"></i> Confirm Item Collection</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- QR Verification Modal -->
+<div class="modal d-none" id="qrModal">
+    <div class="modal-content glass-card">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-qrcode text-accent"></i> QR Delivery Verification</h3>
+            <button class="btn-close" onclick="closeQrModal()">&times;</button>
+        </div>
+        <div class="modal-body text-center">
+            <input type="hidden" id="qrDonationId">
+            <p class="m-b-20">To complete delivery, scan the QR code generated in the Donor's Portal or upload it below.</p>
+            
+            <div class="qr-verify-tabs border-bottom-glass m-b-20">
+                <button class="qr-tab-btn active" id="btnTabUpload">Upload QR Image</button>
+                <button class="qr-tab-btn" id="btnTabInstant">Simulate Scan</button>
+            </div>
+
+            <!-- Tab Content: File Upload & client-side decode -->
+            <div class="qr-tab-content" id="qrTabContentUpload">
+                <div class="form-group">
+                    <div class="image-upload-wrapper">
+                        <input type="file" id="qrImageFile" accept="image/*" class="d-none">
+                        <div class="upload-area" id="qrUploadArea">
+                            <i class="fa-solid fa-qrcode f-s-30 text-success"></i>
+                            <p>Upload Donor's QR Code Image file</p>
+                        </div>
+                    </div>
+                    <p class="small text-muted m-t-10">Select the downloaded QR code image. The client-side JS library decodes it instantly.</p>
+                </div>
+            </div>
+
+            <!-- Tab Content: Instant simulation for easy test -->
+            <div class="qr-tab-content d-none" id="qrTabContentInstant">
+                <div class="simulate-qr-panel bg-glass-dark p-20 border-radius-8">
+                    <i class="fa-solid fa-circle-nodes text-accent f-s-30 m-b-10 animate-pulse"></i>
+                    <h5>Mock QR Scanner</h5>
+                    <p class="small text-muted">Simulates the camera reading the QR code data instantly.</p>
+                    <button type="button" class="btn btn-accent btn-sm m-t-15" id="btnSimulateInstantScan"><i class="fa-solid fa-bolt"></i> Auto Decode & Verify</button>
+                </div>
+            </div>
+            
+            <div id="qrFeedback" class="alert alert-info m-t-15 d-none"></div>
+            
+            <div class="modal-footer border-top-glass m-t-20 p-t-15">
+                <button class="btn btn-secondary" onclick="closeQrModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/volunteer.js') }}"></script>
+{% endblock %}
